@@ -166,6 +166,8 @@ pub struct Markdown {
     pub math_ml: bool,
     /// Whether to enable mermaid
     pub mermaid: bool,
+    /// Whether to enable Wikilinks style links, eg [[title]] like Obsidian
+    pub wikilinks: bool,
 }
 
 impl Markdown {
@@ -240,6 +242,7 @@ impl Default for Markdown {
             mark_highlight: false,
             math_ml: false,
             mermaid: false,
+            wikilinks: false,
         }
     }
 }

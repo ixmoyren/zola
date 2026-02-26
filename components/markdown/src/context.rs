@@ -1,5 +1,4 @@
-use std::collections::HashMap;
-
+use ahash::AHashMap as HashMap;
 use config::Config;
 use pulldown_cmark::Options;
 use tera::Tera;
@@ -10,6 +9,7 @@ pub struct MarkdownContext<'a> {
     pub tera: &'a Tera,
     pub config: &'a Config,
     pub permalinks: &'a HashMap<String, String>,
+    pub wikilinks: &'a HashMap<String, String>,
     pub lang: &'a str,
     pub current_permalink: &'a str,
     pub current_path: &'a str,
@@ -44,6 +44,9 @@ impl<'a> MarkdownContext<'a> {
         }
         if self.config.markdown.math_ml {
             opts.insert(Options::ENABLE_MATH);
+        }
+        if self.config.markdown.wikilinks {
+            opts.insert(Options::ENABLE_WIKILINKS);
         }
         opts
     }

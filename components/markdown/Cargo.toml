@@ -5,6 +5,7 @@ edition.workspace = true
 include = ["src/**/*"]
 
 [dependencies]
+ahash = { workspace = true }
 emojis = "0.8"
 merman-core = "0.4.0"
 merman = { version = "0.4.0", features = ["raster"] }

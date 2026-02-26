@@ -1,11 +1,10 @@
+use ahash::AHashMap as HashMap;
 use base64ct::Encoding;
+use config::Config;
 use fs_err as fs;
-use std::collections::HashMap;
+use sha2::{digest, Sha256, Sha384, Sha512};
 use std::io::Read;
 use std::path::PathBuf;
-
-use config::Config;
-use sha2::{digest, Sha256, Sha384, Sha512};
 use tera::{Error, Function, Kwargs, State, TeraResult};
 use utils::site::resolve_internal_link;
 
@@ -212,9 +211,8 @@ impl Function<TeraResult<String>> for GetHash {
 
 #[cfg(test)]
 mod tests {
-    use super::{GetHash, GetUrl};
+    use super::{GetHash, GetUrl, HashMap};
 
-    use std::collections::HashMap;
     use std::path::PathBuf;
 
     use fs_err as fs;
