@@ -1,10 +1,9 @@
+use base64ct::Encoding;
+use fs_err as fs;
 use std::collections::HashMap;
 use std::io::Read;
 use std::path::PathBuf;
 
-use fs_err as fs;
-
-use base64::engine::{general_purpose::STANDARD as standard_b64, Engine};
 use config::Config;
 use sha2::{digest, Sha256, Sha384, Sha512};
 use tera::{Error, Function, Kwargs, State, TeraResult};
@@ -18,10 +17,11 @@ where
 {
     let mut hasher = D::new();
     hasher.update(data);
+    let hash = hasher.finalize();
     if as_base64 {
-        standard_b64.encode(hasher.finalize())
+        base64ct::Base64::encode_string(hash.as_ref())
     } else {
-        base16ct::lower::encode_string(hasher.finalize().as_ref())
+        base16ct::lower::encode_string(hash.as_ref())
     }
 }
 
