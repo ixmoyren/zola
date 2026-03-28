@@ -4,10 +4,9 @@ use std::path::PathBuf;
 
 use fs_err as fs;
 
-use base64::engine::{Engine, general_purpose::STANDARD as standard_b64};
-use sha2::{Sha256, Sha384, Sha512, digest};
-
+use base64::engine::{general_purpose::STANDARD as standard_b64, Engine};
 use config::Config;
+use sha2::{digest, Sha256, Sha384, Sha512};
 use tera::{Error, Function, Kwargs, State, TeraResult};
 use utils::site::resolve_internal_link;
 
@@ -15,16 +14,14 @@ use crate::helpers::search_for_file;
 
 fn compute_hash<D>(data: &[u8], as_base64: bool) -> String
 where
-    D: std::io::Write,
     D: digest::Digest,
-    digest::Output<D>: core::fmt::LowerHex,
 {
     let mut hasher = D::new();
     hasher.update(data);
     if as_base64 {
         standard_b64.encode(hasher.finalize())
     } else {
-        format!("{:x}", hasher.finalize())
+        base16ct::lower::encode_string(hasher.finalize().as_ref())
     }
 }
 
@@ -221,7 +218,7 @@ mod tests {
     use std::path::PathBuf;
 
     use fs_err as fs;
-    use tempfile::{TempDir, tempdir};
+    use tempfile::{tempdir, TempDir};
     use tera::{Context, Function, Kwargs, State};
 
     use config::Config;
