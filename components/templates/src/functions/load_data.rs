@@ -1,12 +1,12 @@
-use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
+use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use csv::Reader;
-use reqwest::header::{CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue};
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue, CONTENT_TYPE};
 use reqwest::{blocking::Client, header};
 use tera::{Error, Function, Kwargs, Map, State, TeraResult, Value};
 use url::Url;
@@ -411,8 +411,8 @@ fn load_json(json_data: String) -> TeraResult<Value> {
 
 /// Parse a YAML string and convert it to a Tera Value
 fn load_yaml(yaml_data: String) -> TeraResult<Value> {
-    let yaml_content: serde_yaml::Value =
-        serde_yaml::from_str(yaml_data.as_str()).map_err(|e| Error::message(format!("{:?}", e)))?;
+    let yaml_content: serde_json::Value = serde_saphyr::from_str(yaml_data.as_str())
+        .map_err(|e| Error::message(format!("{:?}", e)))?;
     Ok(Value::from_serializable(&yaml_content))
 }
 

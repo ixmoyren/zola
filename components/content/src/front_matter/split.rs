@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use errors::{Context, Result, bail};
+use errors::{bail, Context, Result};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -31,7 +31,7 @@ impl RawFrontMatter<'_> {
     {
         let f: T = match self {
             RawFrontMatter::Toml(s) => toml::from_str(s)?,
-            RawFrontMatter::Yaml(s) => match serde_yaml::from_str(s) {
+            RawFrontMatter::Yaml(s) => match serde_saphyr::from_str(s) {
                 Ok(d) => d,
                 Err(e) => bail!("YAML deserialize error: {:?}", e),
             },
