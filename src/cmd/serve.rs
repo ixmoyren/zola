@@ -30,18 +30,16 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use axum::extract::State;
 use axum::{
     body::Body,
-    extract::{
-        ws::{Message, WebSocket}, State,
-        WebSocketUpgrade,
-    },
     http::{header, HeaderValue, Method, StatusCode},
     middleware,
     response::{IntoResponse, Response},
     routing::get,
     Router,
 };
+use axum_tws::{Message, WebSocket, WebSocketUpgrade};
 use jiff::tz;
 use mime_guess::from_path as mimetype_from_path;
 use tokio::sync::broadcast;
@@ -209,20 +207,21 @@ async fn handle_websocket(mut socket: WebSocket, reload_tx: broadcast::Sender<St
         tokio::select! {
             // Periodic ping to keep connection alive
             _ = ping_interval.tick() => {
-                if socket.send(Message::Ping(vec![].into())).await.is_err() {
+                if socket.send(Message::ping("")).await.is_err() {
                     break;
                 }
             }
             // Send reload messages to client
             Ok(msg) = rx.recv() => {
-                if socket.send(Message::Text(msg.into())).await.is_err() {
+                if socket.send(Message::text(msg)).await.is_err() {
                     break;
                 }
             }
             // Handle incoming messages (livereload protocol)
             msg_result = socket.recv() => {
                 match msg_result {
-                    Some(Ok(Message::Text(text))) => {
+                    Some(Ok(message)) if message.is_text() => {
+                        let text = message.as_text().unwrap();
                         // Handle "hello" message from client
                         if text.contains("\"hello\"") {
                             let hello_response = json!({
@@ -232,13 +231,13 @@ async fn handle_websocket(mut socket: WebSocket, reload_tx: broadcast::Sender<St
                             })
                             .to_string();
 
-                            if socket.send(Message::Text(hello_response.into())).await.is_err() {
+                            if socket.send(Message::text(hello_response)).await.is_err() {
                                 break;
                             }
                         }
                     }
-                    Some(Ok(Message::Close(_))) => break,
-                    Some(Ok(Message::Pong(_))) => continue,
+                    Some(Ok(message)) if message.is_close() => break,
+                    Some(Ok(message)) if message.is_pong() => continue,
                     Some(Ok(_)) => {} // Ignore other message types
                     Some(Err(e)) => {
                         log::error!("WebSocket error: {e}");
