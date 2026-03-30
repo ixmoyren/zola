@@ -8,7 +8,7 @@ use errors::anyhow;
 use utils::net::{get_available_port, port_is_available};
 
 use clap::{CommandFactory, Parser};
-use time::UtcOffset;
+use jiff::{tz, Timestamp};
 
 mod cli;
 mod cmd;
@@ -182,7 +182,9 @@ fn main() {
                 store_html,
                 fast,
                 no_port_append,
-                UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC),
+                tz::TimeZone::try_system()
+                    .map(|tz| tz.to_offset(Timestamp::now()))
+                    .unwrap_or(tz::Offset::UTC),
                 extra_watch_path,
                 debounce,
             ) {

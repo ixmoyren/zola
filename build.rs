@@ -1,8 +1,6 @@
 fn generate_pe_header() {
-    use time::OffsetDateTime;
-
-    let today = OffsetDateTime::now_utc();
-    let copyright = format!("Copyright © 2017-{} Vincent Prouillet", today.year());
+    let today = jiff::Timestamp::now().to_zoned(jiff::tz::TimeZone::system()).date().year();
+    let copyright = format!("Copyright © 2017-{} Vincent Prouillet", today);
     let mut res = tauri_winres::WindowsResource::new();
     res.set_icon("docs/static/favicon.ico");
     res.set("LegalCopyright", &copyright);

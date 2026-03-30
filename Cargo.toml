@@ -23,8 +23,8 @@ edition = "2024"
 clap = { version = "4", features = ["derive"] }
 clap_complete = "4"
 clap_mangen = "0.3.0"
+jiff = { workspace = true }
 tauri-winres = "0.3"
-time = "0.3"
 
 [[bin]]
 name = "zola"
@@ -61,10 +61,10 @@ anstream = { workspace = true }
 anstyle = { workspace = true }
 globset = { workspace = true }
 log = { workspace = true }
+jiff = { workspace = true }
 percent-encoding = { workspace = true }
 relative-path = { workspace = true }
 serde_json = { workspace = true }
-time = { workspace = true, features = ["formatting", "macros", "local-offset", "parsing"] }
 url = { workspace = true }
 
 [dev-dependencies]
@@ -111,7 +111,6 @@ sha2 = "0.11.0"
 slug = "0.1"
 svg_metadata = "0.6"
 tera = { version = "2.0.0-alpha.1", features = ["fast", "glob_fs"] }
-time = "0.3"
 toml = "1.1.0"
 unic-langid = "0.9"
 unicode-segmentation = "1.2"

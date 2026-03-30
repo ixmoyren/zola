@@ -1,10 +1,9 @@
 use config::{Config, Search};
 use content::Library;
-use elasticlunr::{IndexBuilder, lang};
-use errors::{Result, bail};
-use time::format_description::well_known::Rfc3339;
+use elasticlunr::{lang, IndexBuilder};
+use errors::{bail, Result};
 
-use crate::{IndexItem, clean_and_truncate_body, collect_index_items};
+use crate::{clean_and_truncate_body, collect_index_items, IndexItem};
 
 pub const ELASTICLUNR_JS: &str = include_str!("elasticlunr.min.js");
 
@@ -52,7 +51,7 @@ fn fill_index(search_config: &Search, item: IndexItem) -> Vec<String> {
 
     if search_config.include_date
         && let Some(date) = item.datetime
-        && let Ok(d) = date.format(&Rfc3339)
+        && let d = date.to_string()
     {
         row.push(d);
     }
@@ -97,7 +96,6 @@ mod tests {
     use super::*;
     use config::Config;
     use elasticlunr::IndexBuilder;
-    use time::OffsetDateTime;
 
     #[test]
     fn can_build_fields() {
@@ -199,7 +197,7 @@ mod tests {
         let description = Some("A description".to_string());
         let path = "/a/page/".to_string();
         let content = "Some content".to_string();
-        let datetime = Some(OffsetDateTime::parse("2023-01-31T00:00:00Z", &Rfc3339).unwrap());
+        let datetime = Some("2023-01-31T00:00:00Z".parse().unwrap());
 
         let item = crate::IndexItem {
             url: "http://example.com",

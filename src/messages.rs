@@ -1,9 +1,7 @@
-use std::convert::TryInto;
-use std::time::Instant;
-use time::Duration;
-
 use errors::Error;
+use jiff::Span;
 use site::Site;
+use std::time::Instant;
 
 /// Display in the console the number of pages/sections in the site
 pub fn notify_site_size(site: &Site) {
@@ -52,8 +50,8 @@ pub fn warn_about_ignored_pages(site: &Site) {
 
 /// Print the time elapsed rounded to 1 decimal
 pub fn report_elapsed_time(instant: Instant) {
-    let duration: Duration = instant.elapsed().try_into().unwrap();
-    let duration_ms = duration.whole_milliseconds() as f64;
+    let span = Span::try_from(instant.elapsed()).unwrap();
+    let duration_ms = span.total(jiff::Unit::Millisecond).unwrap();
 
     if duration_ms < 1000.0 {
         log::info!("Done in {duration_ms}ms.\n");

@@ -5,7 +5,7 @@ edition.workspace = true
 
 [dependencies]
 serde = { workspace = true }
-time = { workspace = true, features = ["parsing", "formatting", "macros"] }
+jiff = { workspace = true }
 ahash = { workspace = true }
 lexical-sort = { workspace = true }
 rayon = { workspace = true }

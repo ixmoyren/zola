@@ -8,7 +8,7 @@ serde = { workspace = true }
 ammonia = { workspace = true }
 elasticlunr-rs = { workspace = true }
 serde_json = { workspace = true }
-time = { workspace = true }
+jiff = { workspace = true, features = ["js"] }
 
 errors = { workspace = true }
 content = { workspace = true }

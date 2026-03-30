@@ -24,39 +24,38 @@
 use std::cell::Cell;
 use std::ffi::OsStr;
 use std::net::{IpAddr, SocketAddr, TcpListener};
-use std::path::{MAIN_SEPARATOR, Path, PathBuf};
+use std::path::{Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use axum::{
-    Router,
     body::Body,
     extract::{
-        State, WebSocketUpgrade,
-        ws::{Message, WebSocket},
+        ws::{Message, WebSocket}, State,
+        WebSocketUpgrade,
     },
-    http::{HeaderValue, Method, StatusCode, header},
+    http::{header, HeaderValue, Method, StatusCode},
     middleware,
     response::{IntoResponse, Response},
     routing::get,
+    Router,
 };
+use jiff::tz;
 use mime_guess::from_path as mimetype_from_path;
-use time::macros::format_description;
-use time::{OffsetDateTime, UtcOffset};
 use tokio::sync::broadcast;
 
 use notify_debouncer_full::{new_debouncer, notify::RecursiveMode};
 use relative_path::{RelativePath, RelativePathBuf};
 
-use errors::{Context, Error, Result, anyhow};
+use errors::{anyhow, Context, Error, Result};
 use serde_json::json;
 use site::sass::compile_sass;
-use site::{BuildMode, SITE_CONTENT, Site};
+use site::{BuildMode, Site, SITE_CONTENT};
 use utils::fs::{clean_site_output_folder, copy_file, create_directory};
 
-use crate::fs_utils::{ChangeKind, SimpleFileSystemEventKind, filter_events};
+use crate::fs_utils::{filter_events, ChangeKind, SimpleFileSystemEventKind};
 use crate::messages;
 
 #[derive(Debug, PartialEq)]
@@ -509,7 +508,7 @@ pub fn serve(
     store_html: bool,
     fast_rebuild: bool,
     no_port_append: bool,
-    utc_offset: UtcOffset,
+    utc_offset: jiff::tz::Offset,
     extra_watch_paths: Vec<String>,
     debounce: u64,
 ) -> Result<()> {
@@ -758,17 +757,13 @@ pub fn serve(
                 if changes.is_empty() {
                     continue;
                 }
-                let format = format_description!("[year]-[month]-[day] [hour]:[minute]:[second]");
 
                 for (change_kind, change_group) in changes.iter() {
-                    let current_time =
-                        OffsetDateTime::now_utc().to_offset(utc_offset).format(&format);
-                    if let Ok(time_str) = current_time {
-                        log::info!("Change detected @ {time_str}");
-                    } else {
-                        // if formatting fails for some reason
-                        log::info!("Change detected");
-                    };
+                    let current_time = jiff::Timestamp::now()
+                        .to_zoned(tz::TimeZone::fixed(utc_offset))
+                        .strftime("%Y-%m-%d %H:%M:%S")
+                        .to_string();
+                    log::info!("Change detected @ {current_time}");
 
                     let start = Instant::now();
                     match change_kind {

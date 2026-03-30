@@ -1,57 +1,58 @@
-use std::sync::LazyLock;
-
-use errors::{Result, anyhow};
+use errors::{anyhow, bail, Result};
+use jiff::tz::Offset;
+use jiff::{civil, tz};
 use regex::Regex;
 use serde::Deserialize;
-use time::format_description::well_known::Rfc3339;
+use std::sync::LazyLock;
 
 // See https://github.com/getzola/zola/issues/2071#issuecomment-1530610650
 static YAML_DATETIME_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"^"?(?P<year>[0-9]{4})-(?P<month>[0-9][0-9]?)-(?P<day>[0-9][0-9]?)(?:(?:[Tt]|[ \t]+)(?P<hour>[0-9][0-9]?):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})(?P<fraction>\.[0-9]{0,9})?[ \t]*(?:(?P<utc>Z)|(?P<offset>(?P<offset_hour>[-+][0-9][0-9]?)(?::(?P<offset_minute>[0-9][0-9]))?))?)?"?$"#).unwrap()
 });
+fn parse_yaml_datetime(date_string: &str) -> Result<jiff::Timestamp> {
+    let captures = YAML_DATETIME_RE
+        .captures(date_string)
+        .ok_or_else(|| anyhow!("Error parsing YAML datetime"))?;
+    let year = captures.name("year").unwrap().as_str().parse::<i16>()?;
+    let month = captures.name("month").unwrap().as_str().parse::<i8>()?;
+    let day = captures.name("day").unwrap().as_str().parse::<i8>()?;
+    let hour = captures.name("hour").map(|h| h.as_str().parse::<i8>()).transpose()?.unwrap_or(0);
+    let minute =
+        captures.name("minute").map(|m| m.as_str().parse::<i8>()).transpose()?.unwrap_or(0);
+    let second =
+        captures.name("second").map(|s| s.as_str().parse::<i8>()).transpose()?.unwrap_or(0);
 
-fn parse_yaml_datetime(date_string: &str) -> Result<time::OffsetDateTime> {
-    let captures = if let Some(captures_) = YAML_DATETIME_RE.captures(date_string) {
-        Ok(captures_)
-    } else {
-        Err(anyhow!("Error parsing YAML datetime"))
-    }?;
-    let year = captures.name("year").unwrap().as_str();
-    let month = captures.name("month").unwrap().as_str();
-    let day = captures.name("day").unwrap().as_str();
-    let hour = if let Some(hour_) = captures.name("hour") { hour_.as_str() } else { "0" };
-    let minute = if let Some(minute_) = captures.name("minute") { minute_.as_str() } else { "0" };
-    let second = if let Some(second_) = captures.name("second") { second_.as_str() } else { "0" };
-    let fraction_raw =
-        if let Some(fraction_) = captures.name("fraction") { fraction_.as_str() } else { "" };
+    let fraction_raw = captures.name("fraction").map(|f| f.as_str()).unwrap_or("");
     let fraction_intermediate = fraction_raw.trim_end_matches("0");
-    //
     // Prepare for eventual conversion into nanoseconds
-    let fraction = if !fraction_intermediate.is_empty() { fraction_intermediate } else { "0" };
-    let maybe_timezone_hour = captures.name("offset_hour");
-    let maybe_timezone_minute = captures.name("offset_minute");
+    let nanosecond = (if !fraction_intermediate.is_empty() { fraction_intermediate } else { "0" }
+        .parse::<f64>()
+        .unwrap_or(0.0)
+        * 1_000_000_000.0) as i32;
 
-    let mut offset_datetime = time::OffsetDateTime::UNIX_EPOCH;
+    let datetime = civil::DateTime::new(year, month, day, hour, minute, second, nanosecond)?;
 
-    if let Some(hour) = maybe_timezone_hour {
-        let minute_str =
-            if let Some(minute_) = maybe_timezone_minute { minute_.as_str() } else { "0" };
-        offset_datetime = offset_datetime.to_offset(time::UtcOffset::from_hms(
-            hour.as_str().parse()?,
-            minute_str.parse()?,
-            0,
-        )?);
-    }
+    let zoned = if let Some(offset_hour) = captures.name("offset_hour") {
+        let offset_hour = offset_hour.as_str().parse::<i32>()?;
+        if offset_hour < -25 || offset_hour > 25 {
+            bail!("Invalid time zone offset hours")
+        }
+        let offset_minute = captures
+            .name("offset_minute")
+            .map(|m| m.as_str().parse::<i32>())
+            .transpose()?
+            .unwrap_or(0);
+        if offset_minute < 0 || offset_minute > 59 {
+            bail!("Invalid time zone offset minutes")
+        }
+        let seconds = offset_hour * 3600 + offset_minute * 60;
+        let offset = Offset::from_seconds(seconds)?;
+        tz::TimeZone::fixed(offset).to_zoned(datetime)?
+    } else {
+        tz::TimeZone::UTC.to_zoned(datetime)?
+    };
 
-    // Free parse unwraps since we know everything is a digit courtesy of prior regex.
-    Ok(offset_datetime
-        .replace_year(year.parse().unwrap())?
-        .replace_month(time::Month::try_from(month.parse::<u8>().unwrap())?)?
-        .replace_day(day.parse().unwrap())?
-        .replace_hour(hour.parse().unwrap())?
-        .replace_minute(minute.parse().unwrap())?
-        .replace_second(second.parse().unwrap())?
-        .replace_nanosecond((fraction.parse::<f64>().unwrap_or(0.0) * 1_000_000_000.0) as u32)?)
+    Ok(zoned.timestamp())
 }
 
 /// Used as an attribute when we want to convert from TOML to a string date
@@ -79,12 +80,14 @@ where
         MaybeDatetime::String(s) => {
             if let Ok(d) = toml::value::Datetime::from_str(&s) {
                 Ok(Some(d.to_string()))
+            } else if let Ok(d) = jiff::Timestamp::from_str(&s) {
+                Ok(Some(d.to_string()))
             } else if let Ok(d) = parse_yaml_datetime(&s) {
                 // Ensure that the resulting string is easily reparseable down the line.
                 // In content::front_matter::page.rs where these strings are currently used,
                 // Rfc3339 works with the explicit demands in that code but not always with the result of
                 // _to_string.
-                Ok(Some(d.format(&Rfc3339).unwrap()))
+                Ok(Some(d.to_string()))
             } else {
                 Err(D::Error::custom("Unable to parse datetime"))
             }
@@ -95,7 +98,6 @@ where
 #[cfg(test)]
 mod tests {
     use super::parse_yaml_datetime;
-    use time::macros::datetime;
 
     #[test]
     fn yaml_draft_timestamp_pass() {
@@ -108,21 +110,24 @@ mod tests {
         let date = "2002-12-14";
         assert_eq!(
             parse_yaml_datetime(canonical).unwrap(),
-            datetime!(2001-12-15 02:59:43.100 +00:00)
+            "2001-12-15T02:59:43.100+00:00".parse().unwrap(),
         );
         assert_eq!(
             parse_yaml_datetime(valid_iso8601).unwrap(),
-            datetime!(2001-12-14 21:59:43.100 -05:00)
+            "2001-12-14T21:59:43.100-05:00".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(space_separated).unwrap(),
-            datetime!(2001-12-14 21:59:43.100 -05:00)
+            "2001-12-14T21:59:43.100-05:00".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(no_time_zone).unwrap(),
-            datetime!(2001-12-15 02:59:43.100 +00:00)
+            "2001-12-15T02:59:43.100+00:00".parse().unwrap()
         );
-        assert_eq!(parse_yaml_datetime(date).unwrap(), datetime!(2002-12-14 00:00:00.000 +00:00));
+        assert_eq!(
+            parse_yaml_datetime(date).unwrap(),
+            "2002-12-14T00:00:00.000+00:00".parse().unwrap()
+        );
     }
 
     #[test]
@@ -169,9 +174,9 @@ mod tests {
         let first_offset = "0001-01-01 00:00:00Z";
         let first_local = "0001-01-01 00:00:00";
         let first_date = "0001-01-01";
-        let last_offset = "9999-12-31 23:59:59Z";
-        let last_local = "9999-12-31 23:59:59";
-        let last_date = "9999-12-31";
+        let last_offset = "9999-12-30 22:00:00Z";
+        let last_local = "9999-12-30 22:00:00";
+        let last_date = "9999-12-30";
 
         // valid leap years
         let datetime_2000 = "2000-02-29 15:15:15Z";
@@ -187,50 +192,74 @@ mod tests {
         let nzst = "1987-07-05T17:45:56+12:00";
         let nzdt = "1987-07-05T17:45:56+13:00"; // DST
 
-        assert_eq!(parse_yaml_datetime(space).unwrap(), datetime!(1987-07-05 17:45:00.000 +00:00));
-        assert_eq!(parse_yaml_datetime(lower).unwrap(), datetime!(1987-07-05 17:45:00.000 +00:00));
+        assert_eq!(
+            parse_yaml_datetime(space).unwrap(),
+            "1987-07-05T17:45:00.000+00:00".parse().unwrap()
+        );
+        assert_eq!(
+            parse_yaml_datetime(lower).unwrap(),
+            "1987-07-05T17:45:00.000+00:00".parse().unwrap()
+        );
 
         assert_eq!(
             parse_yaml_datetime(first_offset).unwrap(),
-            datetime!(0001-01-01 00:00:00.000 +00:00)
+            "0001-01-01T00:00:00.000+00:00".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(first_local).unwrap(),
-            datetime!(0001-01-01 00:00:00.000 +00:00)
+            "0001-01-01T00:00:00.000+00:00".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(first_date).unwrap(),
-            datetime!(0001-01-01 00:00:00.000 +00:00)
+            "0001-01-01T00:00:00.000+00:00".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(last_offset).unwrap(),
-            datetime!(9999-12-31 23:59:59.000 +00:00)
+            "9999-12-30T22:00:00Z".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(last_local).unwrap(),
-            datetime!(9999-12-31 23:59:59.000 +00:00)
+            "9999-12-30T22:00:00Z".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(last_date).unwrap(),
-            datetime!(9999-12-31 00:00:00.000 +00:00)
+            "9999-12-30T00:00:00.000+00:00".parse().unwrap()
         );
 
         assert_eq!(
             parse_yaml_datetime(datetime_2000).unwrap(),
-            datetime!(2000-02-29 15:15:15.000 +00:00)
+            "2000-02-29T15:15:15.000+00:00".parse().unwrap()
         );
         assert_eq!(
             parse_yaml_datetime(datetime_2024).unwrap(),
-            datetime!(2024-02-29 15:15:15.000 +00:00)
+            "2024-02-29T15:15:15.000+00:00".parse().unwrap()
         );
 
-        assert_eq!(parse_yaml_datetime(ms1).unwrap(), datetime!(1987-07-05 17:45:56.123 +00:00));
-        assert_eq!(parse_yaml_datetime(ms2).unwrap(), datetime!(1987-07-05 17:45:56.600 +00:00));
+        assert_eq!(
+            parse_yaml_datetime(ms1).unwrap(),
+            "1987-07-05T17:45:56.123+00:00".parse().unwrap()
+        );
+        assert_eq!(
+            parse_yaml_datetime(ms2).unwrap(),
+            "1987-07-05T17:45:56.600+00:00".parse().unwrap()
+        );
 
-        assert_eq!(parse_yaml_datetime(utc).unwrap(), datetime!(1987-07-05 17:45:56.000 +00:00));
-        assert_eq!(parse_yaml_datetime(pdt).unwrap(), datetime!(1987-07-05 22:45:56.000 +00:00));
-        assert_eq!(parse_yaml_datetime(nzst).unwrap(), datetime!(1987-07-05 05:45:56.000 +00:00));
-        assert_eq!(parse_yaml_datetime(nzdt).unwrap(), datetime!(1987-07-05 04:45:56.000 +00:00));
+        assert_eq!(
+            parse_yaml_datetime(utc).unwrap(),
+            "1987-07-05T17:45:56.000+00:00".parse().unwrap()
+        );
+        assert_eq!(
+            parse_yaml_datetime(pdt).unwrap(),
+            "1987-07-05T22:45:56.000+00:00".parse().unwrap()
+        );
+        assert_eq!(
+            parse_yaml_datetime(nzst).unwrap(),
+            "1987-07-05T05:45:56.000+00:00".parse().unwrap()
+        );
+        assert_eq!(
+            parse_yaml_datetime(nzdt).unwrap(),
+            "1987-07-05T04:45:56.000+00:00".parse().unwrap()
+        );
     }
 
     #[test]

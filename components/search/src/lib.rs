@@ -2,12 +2,11 @@ mod elasticlunr;
 mod fuse;
 
 use content::Library;
+pub use elasticlunr::{build_index as build_elasticlunr, ELASTICLUNR_JS};
+pub use fuse::build_index as build_fuse;
+use jiff::Timestamp;
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
-use time::OffsetDateTime;
-
-pub use elasticlunr::{ELASTICLUNR_JS, build_index as build_elasticlunr};
-pub use fuse::build_index as build_fuse;
 
 static AMMONIA: LazyLock<ammonia::Builder<'static>> = LazyLock::new(|| {
     let mut clean_content = HashSet::new();
@@ -49,7 +48,7 @@ struct IndexItem<'a> {
     title: &'a Option<String>,
     description: &'a Option<String>,
     content: &'a String,
-    datetime: &'a Option<OffsetDateTime>,
+    datetime: &'a Option<Timestamp>,
     path: &'a String,
 }
 
