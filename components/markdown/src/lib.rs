@@ -1,4 +1,5 @@
 mod context;
+mod emoji;
 mod markdown;
 
 use errors::Result;

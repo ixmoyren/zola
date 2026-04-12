@@ -1287,6 +1287,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
+name = "emojis"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "50c1c1870b766fc398e5f0526498d09c94b6de15be5fd769a28bbc804fb1b05d"
+dependencies = [
+    "phf 0.13.1",
+]
+
+[[package]]
 name = "encode_unicode"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1716,16 +1725,6 @@ dependencies = [
     "r-efi 6.0.0",
     "wasip2",
     "wasip3",
-]
-
-[[package]]
-name = "gh-emoji"
-version = "1.0.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb8adf61df288369c9d1c6bb142f61db30c18619a71f64915d64e916f23c8c37"
-dependencies = [
-    "phf 0.11.3",
-    "regex",
 ]
 
 [[package]]
@@ -2862,8 +2861,8 @@ version = "0.23.0"
 dependencies = [
     "config",
     "criterion",
+    "emojis",
     "errors",
-    "gh-emoji",
     "giallo",
     "insta",
     "log",

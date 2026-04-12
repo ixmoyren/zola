@@ -1,18 +1,18 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
-use gh_emoji::Replacer as EmojiReplacer;
-use giallo::{HtmlRenderer, ParsedFence, parse_markdown_fence};
+use crate::emoji::Replacer as EmojiReplacer;
+use giallo::{parse_markdown_fence, HtmlRenderer, ParsedFence};
 use pulldown_cmark::{CodeBlockKind, CowStr, Event, LinkType, Parser, Tag, TagEnd};
 use pulldown_cmark_escape::{escape_href, escape_html};
 use regex::{Regex, RegexBuilder};
 
-use errors::{Error, Result, bail};
+use errors::{bail, Error, Result};
 use render::render_anchor_link;
 use utils::net::is_external_link;
 use utils::site::resolve_internal_link;
 use utils::slugs::slugify_anchors;
-use utils::table_of_contents::{Heading, make_table_of_contents};
+use utils::table_of_contents::{make_table_of_contents, Heading};
 use utils::types::InsertAnchor;
 
 use crate::MarkdownContext;

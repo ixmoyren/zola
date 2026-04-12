@@ -5,7 +5,7 @@ edition.workspace = true
 include = ["src/**/*"]
 
 [dependencies]
-gh-emoji = { workspace = true }
+emojis = { workspace = true }
 pulldown-cmark = { workspace = true }
 pulldown-cmark-escape = { workspace = true }
 regex = { workspace = true }
