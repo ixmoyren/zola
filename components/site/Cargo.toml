@@ -11,18 +11,21 @@ fs-err = { workspace = true }
 globset = { workspace = true }
 grass = { workspace = true }
 log = { workspace = true }
-minify-html = { workspace = true }
 rayon = { workspace = true }
 relative-path = { workspace = true }
 tera = { workspace = true }
 url = { workspace = true }
 walkdir = { workspace = true }
-
 errors = { workspace = true }
 config = { workspace = true }
 utils = { workspace = true }
 templates = { workspace = true }
 search = { workspace = true }
+swc_html_minifier = { workspace = true }
+swc_html_ast = { workspace = true }
+swc_html_parser = { workspace = true }
+swc_html_codegen = { workspace = true }
+swc_common = { workspace = true }
 imageproc = { workspace = true }
 link_checker = { workspace = true }
 content = { workspace = true }
