@@ -458,9 +458,9 @@ checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
 
 [[package]]
 name = "bitflags"
-version = "2.11.0"
+version = "2.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "843867be96c8daad0d758b57df9392b6d8d271134fce549de6ce169ff98a92af"
+checksum = "c4512299f36f043ab09a583e57bceb5a5aab7a73db1805848e8fef3c9e8c78b3"
 
 [[package]]
 name = "bitreader"
@@ -1138,7 +1138,7 @@ version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "block2",
     "libc",
     "objc2",
@@ -1451,6 +1451,12 @@ checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
     "simd-adler32",
 ]
+
+[[package]]
+name = "fearless_simd"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "76258897e51fd156ee03b6246ea53f3e0eb395d0b327e9961c4fc4c8b2fa151a"
 
 [[package]]
 name = "file-id"
@@ -2213,7 +2219,7 @@ version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bd5b3eaf1a28b758ac0faa5a4254e8ab2705605496f1b1f3fbbc3988ad73d199"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "inotify-sys",
     "libc",
 ]
@@ -2623,7 +2629,7 @@ version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e02f3bb43d335493c96bf3fd3a321600bf6bd07ed34bc64118e9293bdffea46c"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "libc",
     "plain",
     "redox_syscall 0.7.4",
@@ -3032,7 +3038,7 @@ version = "0.31.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d6d0705320c1e6ba1d912b5e37cf18071b6c2e9b7fa8215a1e8a7651966f5d3"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "cfg-if",
     "cfg_aliases",
     "libc",
@@ -3140,7 +3146,7 @@ version = "8.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4d3d07927151ff8575b7087f245456e549fea62edf0ec4e565a5ee50c8402bc3"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "fsevent-sys",
     "inotify",
     "kqueue",
@@ -3171,7 +3177,7 @@ version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42b8cfee0e339a0337359f3c88165702ac6e600dc01c0cc9579a92d62b08477a"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
 ]
 
 [[package]]
@@ -3278,7 +3284,7 @@ version = "6.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "080c4eeac92e475efa2893e52522ee3de48086cdad5fb5f36631a7fcb5293c81"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "libc",
     "once_cell",
     "onig_sys",
@@ -3553,7 +3559,7 @@ version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "crc32fast",
     "fdeflate",
     "flate2",
@@ -3663,11 +3669,11 @@ dependencies = [
 
 [[package]]
 name = "pulldown-cmark"
-version = "0.13.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c3a14896dfa883796f1cb410461aef38810ea05f2b2c33c5aded3649095fdad"
+version = "0.14.0"
+source = "git+https://github.com/ixmoyren/pulldown-cmark?branch=huhuhu#1eb879296771e4facbfac0d19fb03e30d274d058"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
+    "fearless_simd",
     "memchr",
     "pulldown-cmark-escape",
     "unicase",
@@ -3676,8 +3682,10 @@ dependencies = [
 [[package]]
 name = "pulldown-cmark-escape"
 version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "007d8adb5ddab6f8e3f491ac63566a7d5002cc7ed73901f72057943fa71ae1ae"
+source = "git+https://github.com/ixmoyren/pulldown-cmark?branch=huhuhu#1eb879296771e4facbfac0d19fb03e30d274d058"
+dependencies = [
+    "fearless_simd",
+]
 
 [[package]]
 name = "pxfm"
@@ -3941,7 +3949,7 @@ version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
 ]
 
 [[package]]
@@ -3950,7 +3958,7 @@ version = "0.7.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f450ad9c3b1da563fb6948a8e0fb0fb9269711c9c73d9ea1de5058c79c8d643a"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
 ]
 
 [[package]]
@@ -4148,7 +4156,7 @@ version = "1.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "errno",
     "libc",
     "linux-raw-sys",
@@ -4309,7 +4317,7 @@ version = "3.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "core-foundation 0.10.1",
     "core-foundation-sys",
     "libc",
@@ -4750,7 +4758,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aadad5a5d4dd5f08a3e772e325974dc9df2498dbc262093ba80fcb8304c004c"
 dependencies = [
     "auto_impl",
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "rustc-hash",
     "serde",
     "swc_atoms",
@@ -4832,7 +4840,7 @@ version = "23.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39f4173ab7e676eed4938d5ad8bbdf14418f87c9a8d36e6cdda82ac9645912b0"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "is-macro",
     "num-bigint",
     "once_cell",
@@ -4899,7 +4907,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "678692b00c100c7790da2e68a1d5c56f049c8aa34cba513f20cbb1f17363016d"
 dependencies = [
     "arrayvec",
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "indexmap 2.14.0",
     "num-bigint",
     "num_cpus",
@@ -4934,7 +4942,7 @@ version = "39.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c94d9deb6d91ade011685df51fdbb345f33de17e0b70ea7b2028051a8b76da36"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "either",
     "num-bigint",
     "phf 0.11.3",
@@ -5058,7 +5066,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2c80902f6bcef80b089d5c19efab02ccd61e3a88f036d5c2ba75ef75a04a50f7"
 dependencies = [
     "auto_impl",
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "rustc-hash",
     "swc_atoms",
     "swc_common",
@@ -5243,7 +5251,7 @@ version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a13f3d0daba03132c0aa9767f98351b3488edc2c100cda2d2ec2b04f3d8d3c8b"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "core-foundation 0.9.4",
     "system-configuration-sys",
 ]
@@ -5665,7 +5673,7 @@ version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4e6559d53cc268e5031cd8429d05415bc4cb4aefc4aa5d6cc35fbf5b924a1f8"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "bytes",
     "futures-util",
     "http",
@@ -6028,7 +6036,7 @@ version = "0.244.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47b807c72e1bac69382b3a6fb3dbe8ea4c0ed87ff5629b8685ae6b9a611028fe"
 dependencies = [
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "hashbrown 0.15.5",
     "indexmap 2.14.0",
     "semver",
@@ -6468,7 +6476,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9d66ea20e9553b30172b5e831994e35fbde2d165325bec84fc43dbf6f4eb9cb2"
 dependencies = [
     "anyhow",
-    "bitflags 2.11.0",
+    "bitflags 2.11.1",
     "indexmap 2.14.0",
     "log",
     "serde",

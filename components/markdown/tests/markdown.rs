@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use config::Config;
-use markdown::{MarkdownContext, render_content};
+use markdown::{render_content, MarkdownContext};
 use templates::ZOLA_TERA;
 use utils::slugs::SlugifyStrategy;
 use utils::types::InsertAnchor;
@@ -235,6 +235,14 @@ fn can_render_emojis() {
     config.markdown.render_emoji = true;
     let body = common::render_with_config("Hello, World! :smile:", config).unwrap().body;
     assert_eq!(body, "<p>Hello, World! 😄</p>\n");
+}
+
+#[test]
+fn can_render_emojis_but_short_code_not_exist() {
+    let mut config = Config::default_for_test();
+    config.markdown.render_emoji = true;
+    let body = common::render_with_config("Hello, World! :bad apple:", config).unwrap().body;
+    assert_eq!(body, "<p>Hello, World! :bad apple:</p>\n");
 }
 
 // https://github.com/getzola/zola/issues/747

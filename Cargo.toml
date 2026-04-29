@@ -97,8 +97,8 @@ log = "0.4"
 nom-bibtex = "0.6"
 num-format = "0.4"
 percent-encoding = "2.3"
-pulldown-cmark = { version = "0.13", default-features = false, features = ["html", "simd"] }
-pulldown-cmark-escape = { version = "0.11", default-features = false }
+pulldown-cmark = { version = "0.14", default-features = false, features = ["std", "html", "simd"] }
+pulldown-cmark-escape = { version = "0.11" }
 roxmltree_to_serde = "0.6"
 rayon = "1.12"
 regex = "1.12"
@@ -154,3 +154,7 @@ debug = 0
 [package.metadata.winres]
 OriginalFilename = "zola.exe"
 InternalName = "zola"
+
+[patch.crates-io]
+pulldown-cmark = { git = "https://github.com/ixmoyren/pulldown-cmark", branch = "huhuhu" }
+pulldown-cmark-escape = { git = "https://github.com/ixmoyren/pulldown-cmark", branch = "huhuhu" }

@@ -1,11 +1,10 @@
-use std::collections::{HashMap, HashSet};
-use std::sync::LazyLock;
-
-use crate::emoji::Replacer as EmojiReplacer;
+use emojis::Emoji;
 use giallo::{parse_markdown_fence, HtmlRenderer, ParsedFence};
 use pulldown_cmark::{CodeBlockKind, CowStr, Event, LinkType, Parser, Tag, TagEnd};
 use pulldown_cmark_escape::{escape_href, escape_html};
 use regex::{Regex, RegexBuilder};
+use std::collections::{HashMap, HashSet};
+use std::sync::LazyLock;
 
 use errors::{bail, Error, Result};
 use render::render_anchor_link;
@@ -18,7 +17,6 @@ use utils::types::InsertAnchor;
 use crate::MarkdownContext;
 
 const CONTINUE_READING: &str = "<span id=\"continue-reading\"></span>";
-static EMOJI_REPLACER: LazyLock<EmojiReplacer> = LazyLock::new(EmojiReplacer::new);
 
 static FOOTNOTES_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"<sup class="footnote-reference"( id=\s*.*?)?><a href=\s*.*?>\s*.*?</a></sup>"#)
@@ -489,6 +487,14 @@ impl<'a> State<'a> {
         self.push_html(reference);
     }
 
+    fn handle_emoji_short_code(&mut self, short_code: CowStr<'a>) {
+        if let Some(emoji) = emojis::get_by_shortcode(short_code.as_ref()).map(Emoji::as_str) {
+            self.push_html(emoji);
+        } else {
+            self.push_html(format!(":{short_code}:"));
+        }
+    }
+
     #[inline]
     fn process(&mut self, event: Event<'a>, ctx: &MarkdownContext) {
         match event {
@@ -544,13 +550,12 @@ impl<'a> State<'a> {
                 self.handle_footnote_ref(name)
             }
 
-            // Replacing emojis when not in a code block
+            // Emoji
+            Event::EmojiShortcode(short_code) if ctx.config.markdown.render_emoji => {
+                self.handle_emoji_short_code(short_code)
+            }
+
             Event::Text(text) => {
-                let text = if self.code_block.is_none() && ctx.config.markdown.render_emoji {
-                    EMOJI_REPLACER.replace_all(&text).to_string().into()
-                } else {
-                    text
-                };
                 self.push(Event::Text(text));
             }
 

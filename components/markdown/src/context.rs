@@ -36,6 +36,9 @@ impl<'a> MarkdownContext<'a> {
         if self.config.markdown.github_alerts {
             opts.insert(Options::ENABLE_GFM);
         }
+        if self.config.markdown.render_emoji {
+            opts.insert(Options::ENABLE_EMOJI_SHORTCODE);
+        }
         opts
     }
 }
