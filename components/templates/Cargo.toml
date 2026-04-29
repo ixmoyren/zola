@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-tera-contrib = { version = "0.2.0-alpha.1", features = ["base64", "date", "urlencode", "json", "filesize_format", "format", "slug", "rand", "regex"] }
+tera-contrib = { version = "0.2.0-alpha.3", features = ["base64", "date", "urlencode", "json", "filesize_format", "format", "slug", "rand", "regex"] }
 base16ct = { workspace = true, features = ["alloc"] }
 base64ct = { workspace = true, features = ["std"] }
 csv = { workspace = true }
@@ -32,5 +32,5 @@ imageproc = { workspace = true }
 render = { workspace = true }
 
 [dev-dependencies]
-mockito = "1.6"
-tempfile = "3"
+mockito = { workspace = true }
+tempfile = { workspace = true }

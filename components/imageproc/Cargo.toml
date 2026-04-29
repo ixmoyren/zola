@@ -7,7 +7,7 @@ edition.workspace = true
 serde = { workspace = true }
 fs-err = { workspace = true }
 kamadak-exif = "0.6"
-tempfile = "3"
+tempfile = { workspace = true }
 ahash = { workspace = true }
 avif-parse = { workspace = true }
 image = { workspace = true }

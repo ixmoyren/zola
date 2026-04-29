@@ -35,7 +35,7 @@ clap_complete = "4"
 # Below is for the serve cmd
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 axum-tws = "0.6.0"
-tokio = { version = "1", default-features = false, features = ["rt", "fs", "time", "net", "sync"] }
+tokio = { version = "1.52", default-features = false, features = ["rt", "fs", "time", "net", "sync"] }
 notify-debouncer-full = "0.7"
 ctrlc = "3"
 open = "5"
@@ -78,16 +78,16 @@ indexing-ja = ["search/indexing-ja"]
 [workspace.dependencies]
 # External dependencies
 ahash = "0.8"
-ammonia = "4"
+ammonia = "4.1"
 anstream = "1"
 anstyle = "1"
-avif-parse = "2"
+avif-parse = "2.1"
 base16ct = "1"
-base64ct = "1"
-csv = "1"
+base64ct = "1.8"
+csv = "1.4"
 elasticlunr-rs = { version = "3.0.2", features = ["da", "no", "de", "du", "es", "fi", "fr", "hu", "it", "pt", "ro", "ru", "sv", "tr", "ko"] }
 filetime = "0.2"
-emojis = "0.8.0"
+emojis = "0.8"
 globset = "0.4"
 grass = { version = "0.13", default-features = false, features = ["random"] }
 image = { version = "0.25", default-features = true, features = ["avif"] }
@@ -96,36 +96,36 @@ lexical-sort = "0.3"
 log = "0.4"
 nom-bibtex = "0.6"
 num-format = "0.4"
-percent-encoding = "2"
+percent-encoding = "2.3"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html", "simd"] }
 pulldown-cmark-escape = { version = "0.11", default-features = false }
 roxmltree_to_serde = "0.6"
-rayon = "1"
-regex = "1"
+rayon = "1.12"
+regex = "1.12"
 relative-path = "2"
 reqwest = { version = "0.13", features = ["blocking"] }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1"
+serde_json = "1.0"
 serde-saphyr = "0.0.25"
 sha2 = "0.11.0"
 slug = "0.1"
 svg_metadata = "0.6"
-swc_html_minifier = "52.0.0"
-swc_html_ast = "21.0.0"
-swc_html_parser = "21.0.0"
-swc_html_codegen = "22.0.0"
-swc_common = "21.0.1"
-tera = { version = "2.0.0-alpha.2", features = ["fast", "glob_fs"] }
+tera = { version = "2.0.0-alpha.3", features = ["fast", "glob_fs"] }
 toml = "1.1.0"
 unic-langid = "0.9"
 unicode-segmentation = "1.13"
-url = "2"
-walkdir = "2"
+url = "2.5"
+walkdir = "2.5"
 webp = "0.3"
 giallo = { version = "0.3", features = ["dump"] }
-insta = "1"
+insta = "1.47"
 jiff = "0.2"
 memchr = "2.8.0"
+
+# dev
+criterion = "0.8"
+mockito = "1.7"
+tempfile = "3.27"
 
 # Internal crates
 config = { path = "components/config" }

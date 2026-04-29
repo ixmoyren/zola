@@ -21,11 +21,10 @@ config = { workspace = true }
 utils = { workspace = true }
 templates = { workspace = true }
 search = { workspace = true }
-swc_html_minifier = { workspace = true }
-swc_html_ast = { workspace = true }
-swc_html_parser = { workspace = true }
-swc_html_codegen = { workspace = true }
-swc_common = { workspace = true }
+swc_html_minifier = "52.0.0"
+swc_html_parser = "21.0.0"
+swc_html_codegen = "22.0.0"
+swc_common = "21.0.1"
 imageproc = { workspace = true }
 link_checker = { workspace = true }
 content = { workspace = true }
@@ -34,11 +33,11 @@ markdown = { workspace = true }
 memchr = { workspace = true }
 
 [dev-dependencies]
-tempfile = "3"
+tempfile = { workspace = true }
 path-slash = "0.2"
 ahash = { workspace = true }
 insta = { workspace = true }
-criterion = "0.8"
+criterion = { workspace = true }
 
 [[bench]]
 name = "load"

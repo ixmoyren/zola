@@ -4,4 +4,4 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-anyhow = "1.0.56"
+anyhow = "1.0"

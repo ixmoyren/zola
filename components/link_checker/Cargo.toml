@@ -11,5 +11,5 @@ errors = { workspace = true }
 utils = { workspace = true }
 
 [dev-dependencies]
-mockito = "1.6"
+mockito = { workspace = true }
 
