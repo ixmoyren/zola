@@ -489,3 +489,16 @@ fn github_alerts() {
     let body = common::render_with_config(&markdown, config).unwrap().body;
     insta::assert_snapshot!(body);
 }
+
+#[test]
+fn mark_highlight() {
+    let mut config = Config::default_for_test();
+    config.markdown.mark_highlight = true;
+
+    let markdown = r#"
+==This is *mark out*==
+"#;
+
+    let body = common::render_with_config(&markdown, config).unwrap().body;
+    insta::assert_snapshot!(body);
+}

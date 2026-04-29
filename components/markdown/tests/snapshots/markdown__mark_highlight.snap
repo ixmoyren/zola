@@ -1,0 +1,5 @@
+---
+source: components/markdown/tests/markdown.rs
+expression: body
+---
+<p><span class="markdown-mark">This is <em>mark out</em></span></p>

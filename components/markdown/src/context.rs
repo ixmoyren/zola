@@ -39,6 +39,9 @@ impl<'a> MarkdownContext<'a> {
         if self.config.markdown.render_emoji {
             opts.insert(Options::ENABLE_EMOJI_SHORTCODE);
         }
+        if self.config.markdown.mark_highlight {
+            opts.insert(Options::ENABLE_MARK);
+        }
         opts
     }
 }

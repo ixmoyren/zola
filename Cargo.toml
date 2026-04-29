@@ -38,11 +38,11 @@ axum-tws = "0.6.0"
 tokio = { version = "1.52", default-features = false, features = ["rt", "fs", "time", "net", "sync"] }
 notify-debouncer-full = "0.7"
 ctrlc = "3"
-open = "5"
+open = "5.3"
 # For mimetype detection in serve mode
 mime_guess = "2.0"
 # For essence_str() function, see https://github.com/getzola/zola/issues/1845
-mime = "0.3.16"
+mime = "0.3"
 env_logger = { version = "0.11", default-features = false }
 
 site = { workspace = true }
