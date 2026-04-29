@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use config::{Config, HighlightConfig, Highlighting};
-use criterion::{Criterion, criterion_group, criterion_main};
-use markdown::{MarkdownContext, render_content};
+use criterion::{criterion_group, criterion_main, Criterion};
+use markdown::{render_content, MarkdownContext};
 use std::hint::black_box;
 use templates::ZOLA_TERA;
 use utils::types::InsertAnchor;
@@ -71,7 +71,7 @@ The end.
 
 fn bench_without_highlighting(c: &mut Criterion) {
     let mut tera = ZOLA_TERA.clone();
-    tera.set_fallback_prefixes(vec!["__zola_builtins/".to_string()]);
+    tera.set_fallback_prefixes(vec!["__zola_builtins/".to_string()]).unwrap();
     let permalinks = HashMap::new();
     let config = Config::default_for_test();
 
@@ -92,7 +92,7 @@ fn bench_without_highlighting(c: &mut Criterion) {
 
 fn bench_with_highlighting(c: &mut Criterion) {
     let mut tera = ZOLA_TERA.clone();
-    tera.set_fallback_prefixes(vec!["__zola_builtins/".to_string()]);
+    tera.set_fallback_prefixes(vec!["__zola_builtins/".to_string()]).unwrap();
     let permalinks = HashMap::new();
     let mut config = Config::default_for_test();
 

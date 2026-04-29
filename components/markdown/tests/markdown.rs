@@ -502,3 +502,29 @@ fn mark_highlight() {
     let body = common::render_with_config(&markdown, config).unwrap().body;
     insta::assert_snapshot!(body);
 }
+
+#[test]
+fn inline_math() {
+    let mut config = Config::default_for_test();
+    config.markdown.math_ml = true;
+
+    let markdown = r#"
+$\sum_{i=0}^N x_i$
+"#;
+
+    let body = common::render_with_config(&markdown, config).unwrap().body;
+    insta::assert_snapshot!(body);
+}
+
+#[test]
+fn display_math() {
+    let mut config = Config::default_for_test();
+    config.markdown.math_ml = true;
+
+    let markdown = r#"
+$$\sum_{i=0}^N x_i$$
+"#;
+
+    let body = common::render_with_config(&markdown, config).unwrap().body;
+    insta::assert_snapshot!(body);
+}

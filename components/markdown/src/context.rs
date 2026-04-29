@@ -42,6 +42,9 @@ impl<'a> MarkdownContext<'a> {
         if self.config.markdown.mark_highlight {
             opts.insert(Options::ENABLE_MARK);
         }
+        if self.config.markdown.math_ml {
+            opts.insert(Options::ENABLE_MATH);
+        }
         opts
     }
 }

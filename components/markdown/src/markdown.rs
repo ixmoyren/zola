@@ -1,13 +1,13 @@
 use emojis::Emoji;
+use errors::{bail, Error, Result};
 use giallo::{parse_markdown_fence, HtmlRenderer, ParsedFence};
+use math_core::MathDisplay;
 use pulldown_cmark::{CodeBlockKind, CowStr, Event, LinkType, Parser, Tag, TagEnd};
 use pulldown_cmark_escape::{escape_href, escape_html};
 use regex::{Regex, RegexBuilder};
+use render::render_anchor_link;
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
-
-use errors::{bail, Error, Result};
-use render::render_anchor_link;
 use utils::net::is_external_link;
 use utils::site::resolve_internal_link;
 use utils::slugs::slugify_anchors;
@@ -44,6 +44,14 @@ static A_HTML_TAG: LazyLock<Regex> =
 /// [uri-schemes]: https://www.iana.org/assignments/uri-schemes/uri-schemes.xhtml
 static STARTS_WITH_SCHEMA_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[0-9A-Za-z\-]+:").unwrap());
+
+/// Provide the configuration of math-core for rendering mathematical formulas into MathML
+static LATEX_TO_MATH_ML: LazyLock<math_core::LatexToMathML> = LazyLock::new(|| {
+    let mut config = math_core::MathCoreConfig::default();
+    config.ignore_unknown_commands = true;
+    config.annotation = true;
+    math_core::LatexToMathML::new(config).unwrap()
+});
 
 /// Colocated asset links refers to the files in the same directory.
 fn is_colocated_asset_link(link: &str) -> bool {
@@ -495,6 +503,27 @@ impl<'a> State<'a> {
         }
     }
 
+    fn handle_inline_math(&mut self, math: CowStr<'a>) {
+        self.push_html("<span class=\"math math-inline\">");
+        if let Ok(mathml) = LATEX_TO_MATH_ML.convert_with_local_counter(&math, MathDisplay::Inline)
+        {
+            self.push_html(mathml);
+        } else {
+            self.push_html(math);
+        }
+        self.push_html("</span>");
+    }
+
+    fn handle_display_math(&mut self, math: CowStr<'a>) {
+        self.push_html("<div class=\"math math-display\">");
+        if let Ok(mathml) = LATEX_TO_MATH_ML.convert_with_local_counter(&math, MathDisplay::Block) {
+            self.push_html(mathml);
+        } else {
+            self.push_html(math);
+        }
+        self.push_html("</div>");
+    }
+
     #[inline]
     fn process(&mut self, event: Event<'a>, ctx: &MarkdownContext) {
         match event {
@@ -553,6 +582,12 @@ impl<'a> State<'a> {
             // Emoji
             Event::EmojiShortcode(short_code) if ctx.config.markdown.render_emoji => {
                 self.handle_emoji_short_code(short_code)
+            }
+
+            // math
+            Event::InlineMath(math) if ctx.config.markdown.math_ml => self.handle_inline_math(math),
+            Event::DisplayMath(math) if ctx.config.markdown.math_ml => {
+                self.handle_display_math(math)
             }
 
             Event::Text(text) => {

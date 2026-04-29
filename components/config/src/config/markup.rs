@@ -162,6 +162,8 @@ pub struct Markdown {
     pub github_alerts: bool,
     /// Whether to enable mark highlight
     pub mark_highlight: bool,
+    /// Whether to enable math
+    pub math_ml: bool,
 }
 
 impl Markdown {
@@ -234,6 +236,7 @@ impl Default for Markdown {
             insert_anchor_links: InsertAnchor::None,
             github_alerts: false,
             mark_highlight: false,
+            math_ml: false,
         }
     }
 }
