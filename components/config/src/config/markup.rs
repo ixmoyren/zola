@@ -164,6 +164,8 @@ pub struct Markdown {
     pub mark_highlight: bool,
     /// Whether to enable math
     pub math_ml: bool,
+    /// Whether to enable mermaid
+    pub mermaid: bool,
 }
 
 impl Markdown {
@@ -237,6 +239,7 @@ impl Default for Markdown {
             github_alerts: false,
             mark_highlight: false,
             math_ml: false,
+            mermaid: false,
         }
     }
 }

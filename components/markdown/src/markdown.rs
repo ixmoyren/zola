@@ -2,6 +2,7 @@ use emojis::Emoji;
 use errors::{bail, Error, Result};
 use giallo::{parse_markdown_fence, HtmlRenderer, ParsedFence};
 use math_core::MathDisplay;
+use merman::render::SvgRenderOptions;
 use pulldown_cmark::{CodeBlockKind, CowStr, Event, LinkType, Parser, Tag, TagEnd};
 use pulldown_cmark_escape::{escape_href, escape_html};
 use regex::{Regex, RegexBuilder};
@@ -47,9 +48,11 @@ static STARTS_WITH_SCHEMA_RE: LazyLock<Regex> =
 
 /// Provide the configuration of math-core for rendering mathematical formulas into MathML
 static LATEX_TO_MATH_ML: LazyLock<math_core::LatexToMathML> = LazyLock::new(|| {
-    let mut config = math_core::MathCoreConfig::default();
-    config.ignore_unknown_commands = true;
-    config.annotation = true;
+    let config = math_core::MathCoreConfig {
+        ignore_unknown_commands: true,
+        annotation: true,
+        ..Default::default()
+    };
     math_core::LatexToMathML::new(config).unwrap()
 });
 
@@ -131,11 +134,37 @@ struct CodeBlock {
     content: String,
 }
 
+const MERMAID_IDENT: &str = "mermaid";
+static MERMAID_HEADLESS_DEFAULT_RENDERER: LazyLock<merman::render::HeadlessRenderer> =
+    LazyLock::new(|| {
+        let svg_render_option =
+            SvgRenderOptions { diagram_id: Some(MERMAID_IDENT.into()), ..Default::default() };
+        merman::render::HeadlessRenderer::default()
+            .with_svg_options(svg_render_option)
+            .with_site_config(merman_core::MermaidConfig::from_value(serde_json::json!({
+                "theme": "base"
+            })))
+    });
+
+static MERMAID_HEADLESS_DARK_RENDERER: LazyLock<merman::render::HeadlessRenderer> =
+    LazyLock::new(|| {
+        let svg_render_option =
+            SvgRenderOptions { diagram_id: Some(MERMAID_IDENT.into()), ..Default::default() };
+        merman::render::HeadlessRenderer::default()
+            .with_svg_options(svg_render_option)
+            .with_site_config(merman_core::MermaidConfig::from_value(serde_json::json!({
+                "theme": "dark"
+            })))
+    });
+
 impl CodeBlock {
     /// Returning an Option<Error> instead of a Result because we do always want to output HTML
     /// The only error being if `error_on_missing_language` is `true`
     fn render(self, ctx: &MarkdownContext) -> (String, Option<Error>) {
         let mut err = None;
+        if MERMAID_IDENT == self.fence.lang && ctx.config.markdown.mermaid {
+            return Self::render_mermaid(&self.content);
+        }
         if let Some(hl) = &ctx.config.markdown.highlighting {
             if !hl.registry.contains_grammar(&self.fence.lang) {
                 let msg =
@@ -175,6 +204,25 @@ impl CodeBlock {
             };
             (format!("<pre><code{lang}>{}</code></pre>\n", escape_html_string(&self.content)), err)
         }
+    }
+
+    fn render_mermaid(content: &str) -> (String, Option<Error>) {
+        let (Ok(Some(light)), Ok(Some(dark))) = (
+            MERMAID_HEADLESS_DEFAULT_RENDERER.render_svg_sync(content),
+            MERMAID_HEADLESS_DARK_RENDERER.render_svg_sync(content),
+        ) else {
+            return (
+                format!("<pre><code>{}</code></pre>\n", escape_html_string(content)),
+                Some(Error::msg("The mermaid chart cannot be rendered")),
+            );
+        };
+        (
+            format!(
+                "<div class=\"mermaid-container\"><div class=\"mermaid-container-light\" style=\"display: var(--dark-hidden)\">{}</div><div class=\"mermaid-container-dark\" style=\"display: var(--light-hidden)\">{}</div></div>",
+                light, dark
+            ),
+            None,
+        )
     }
 }
 

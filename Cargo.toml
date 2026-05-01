@@ -155,3 +155,5 @@ InternalName = "zola"
 [patch.crates-io]
 pulldown-cmark = { git = "https://github.com/ixmoyren/pulldown-cmark", branch = "huhuhu" }
 pulldown-cmark-escape = { git = "https://github.com/ixmoyren/pulldown-cmark", branch = "huhuhu" }
+merman-core = { git = "https://github.com/ixmoyren/merman.git", branch = "huhuhu" }
+merman = { git = "https://github.com/ixmoyren/merman.git", branch = "huhuhu" }

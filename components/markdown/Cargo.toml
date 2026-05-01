@@ -6,9 +6,12 @@ include = ["src/**/*"]
 
 [dependencies]
 emojis = "0.8"
+merman-core = "0.4.0"
+merman = { version = "0.4.0", features = ["raster"] }
 math-core = "0.6"
 pulldown-cmark = { version = "0.14", default-features = false, features = ["std", "html", "simd"] }
 pulldown-cmark-escape = { version = "0.11" }
+serde_json = { workspace = true }
 regex = { workspace = true }
 tera = { workspace = true }
 giallo = { workspace = true }

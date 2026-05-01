@@ -528,3 +528,21 @@ $$\sum_{i=0}^N x_i$$
     let body = common::render_with_config(&markdown, config).unwrap().body;
     insta::assert_snapshot!(body);
 }
+
+#[test]
+fn mermaid() {
+    let mut config = Config::default_for_test();
+    config.markdown.mermaid = true;
+
+    let markdown = r#"
+```mermaid
+flowchart TD
+  A[Start] --> B{Choice}
+  B -->|Yes| C[OK]
+  B -->|No| D[Fail]
+```
+"#;
+
+    let body = common::render_with_config(&markdown, config).unwrap().body;
+    insta::assert_snapshot!(body);
+}
